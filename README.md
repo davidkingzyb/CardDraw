@@ -57,7 +57,7 @@ comfyUI_batch/
 └── .gitignore              忽略 node_modules、task、screenshots
 ```
 
-> 依赖：json-viewer 走 CDN（首次打开需联网）；回归测试依赖 `node_modules` 中的 jsdom（`npm` 安装后即可 `node test/regress.cjs`）。
+> 依赖：json-viewer 和回归测试依赖 `node_modules` 中的 jsdom（`npm` 安装后即可 `node test/regress.cjs`）。
 
 ## 可复用的方法与接口
 
