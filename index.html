@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抽卡</title>
+<link rel="stylesheet" href="css/style.css">
+<!-- json-viewer (Web Component) CDN，首次打开需联网 -->
+<script src="https://unpkg.com/@alenaksu/json-viewer@2.1.2/dist/json-viewer.bundle.js"></script>
+<script src="js/app.js" defer></script>
+<script src="js/runner.js" defer></script>
+<script src="js/promptManager.js" defer></script>
+<script src="js/workflowLibrary.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>🃏 抽卡</h1>
+  <div class="spacer"></div>
+  <!-- 第四步：服务器地址 + 开始任务 + 进度 -->
+  <span class="run-progress" id="runProgress"></span>
+  <input class="server-input" id="serverUrl" type="text" spellcheck="false"
+         title="ComfyUI 服务器地址（自动保存到 localStorage）" placeholder="comfyUI server">
+  <button class="btn" id="btnRun" title="按任务列表顺序串行执行">▶️ 开始任务</button>
+  <!-- 第十六步：暂停/恢复执行（空闲时禁用；执行中点击暂停，暂停后变为恢复） -->
+  <button class="btn" id="btnPause" disabled title="暂停执行：中断当前任务并停止提交后续任务；暂停后点击恢复">⏸️ 暂停</button>
+</header>
+
+<main>
+  <!-- 左栏：上传 + 文件信息（第二步表单也会放在这里） -->
+  <div class="col-left">
+    <div class="panel">
+      <h2>🗂️ 上传工作流</h2>
+      <!-- 第十七步：本地工作流库（localStorage），上传后自动保存，点击加载、❌ 删除 -->
+      <div class="wf-lib" id="wfLibraryChips"></div>
+      <div class="dropzone" id="dropzone" title="点击或拖拽 .json 文件到此处">
+        <div class="icon">🗂️</div>
+        <div class="hint">拖拽 <em>.json</em> 工作流文件到这里<br>或 <em>点击选择文件</em></div>
+      </div>
+      <input type="file" id="fileInput" accept=".json,application/json">
+      <div class="msg" id="msg"></div>
+    </div>
+
+    
+
+    <!-- 第二步：自动扫描生成的参数表单（节点卡片） -->
+    <div class="panel" id="formPanel" style="display:none">
+      <h2 title="边框变绿已修改">📝 参数表单</h2>
+      <div class="node-cards" id="nodeCards"></div>
+    </div>
+  </div>
+
+  <!-- 中栏：一分为二 —— 上半 JSON 树形展示，下半 Prompt 管理（第十一步） -->
+  <div class="col-center">
+    <!-- 上半：json-viewer 树形展示（原有功能不变） -->
+    <div class="json-box" id="jsonPanel">
+      <div class="file-meta panelrow" id="fileMeta">
+        <div class="row"><span class="k">工作流</span><span class="v" id="metaName">-</span></div>
+        <div class="row"><span class="k">大小</span><span class="v" id="metaSize">-</span></div>
+        <div class="row"><span class="k">节点数</span><span class="v" id="metaNodes">-</span></div>
+      </div>
+      <div class="panelrow">
+        <div class="empty-hint" id="jsonEmpty">上传工作流后，此处以树形视图展示完整 JSON</div>
+        <json-viewer id="jsonViewer" style="display:none"></json-viewer>
+      </div>
+      
+    </div>
+    <div>
+      <span>👁️ 预览</span> &nbsp;&nbsp;&nbsp;
+      <button class="btn" onclick="searchMs()" title="查找文件夹">📂 查找</button>
+    </div>
+    <div class="preview-box">
+
+    </div>
+    <!-- 下半：Prompt 管理（逻辑全部在 js/promptManager.js） -->
+    <div class="prompt-box" id="promptPanel">
+      <h2 class="prompt-head">🧠 Prompt 管理 <span class="prompt-msg" id="promptMsg"></span></h2>
+      
+      <div class="prompt-edit">
+        <input class="prompt-name" id="promptName" type="text" spellcheck="false"
+               placeholder="名称 name（回车或点保存）" title="Prompt 名称">
+        <textarea id="promptText" rows="4" spellcheck="false"
+                  placeholder="Prompt 内容…"></textarea>
+        <div class="prompt-actions">
+          <button class="btn" id="btnSavePrompt" title="以 {name: prompt} 形式保存到 localStorage">💾 保存</button>
+          <button class="btn" id="btnCopyPrompt" title="复制当前文本域中的 Prompt 文字">📋 复制</button>
+          <button class="btn" id="btnExportPrompts" title="将字典导出为本地 JSON 文件">📤 导出</button>
+          <button class="btn" id="btnImportPrompts" title="上传字典 JSON 文件（合并导入）">📥 导入</button>
+          <button class="btn" id="btnClearPrompt" title="清空名称输入框与 prompt 文本域">🧹 清除</button>
+          <button class="btn" id="btn2zh" title="翻译为中文">🀄 中文</button>
+          <button class="btn" id="btn2en" title="翻译位英文">🔤 英文</button>
+          <input type="file" id="promptImportInput" accept=".json,application/json">
+        </div>
+      </div>
+      <!-- 每条 Prompt 一行：名字小按钮 + ❌ 删除按钮，由 promptManager.js 数据驱动渲染 -->
+      <div class="prompt-chips" id="promptChips"></div>
+    </div>
+  </div>
+
+  <!-- 最右栏：任务列表（竖直排列，含状态显示）+ 提交按钮 -->
+  <aside class="col-tasks" id="colTasks">
+    <h2 class="tasks-head">🧾 任务列表</h2>
+    <div class="task-tools">
+      <button class="btn" id="btnExportTasks" title="将当前任务列表以 JSON 格式导出保存到本地">📤 导出任务</button>
+      <button class="btn" id="btnImportTasks" title="导入 JSON 任务列表文件（也可直接拖放 .json 文件到本栏）">📥 导入任务</button>
+      <input type="file" id="importTasksInput" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="task-tabs" id="taskTabs"></div>
+    <button class="btn primary" id="btnSubmit" disabled title="上传工作流后可用">➕ 添加任务</button>
+  </aside>
+</main>
+
+</body>
+</html>

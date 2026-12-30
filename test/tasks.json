@@ -1,0 +1,1346 @@
+[
+    {
+        "id": 1,
+        "name": "video_minimax_h3_3view.json",
+        "time": "2026-12-27T16:37:06.554Z",
+        "workflow": {
+            "92": {
+                "inputs": {
+                    "filename_prefix": "video/MiniMax_H3",
+                    "format": "auto",
+                    "format.codec": "auto",
+                    "codec": "auto",
+                    "video": [
+                        "130",
+                        0
+                    ]
+                },
+                "class_type": "SaveVideo",
+                "_meta": {
+                    "title": "保存视频"
+                }
+            },
+            "115": {
+                "inputs": {
+                    "aspect_ratio": "9:16 (Portrait Widescreen)",
+                    "megapixels": 0.5,
+                    "multiple": 32
+                },
+                "class_type": "ResolutionSelector",
+                "_meta": {
+                    "title": "Resolution Selector (Size)"
+                }
+            },
+            "119": {
+                "inputs": {
+                    "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+                },
+                "class_type": "VAELoader",
+                "_meta": {
+                    "title": "加载VAE"
+                }
+            },
+            "120": {
+                "inputs": {
+                    "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+                },
+                "class_type": "VAELoader",
+                "_meta": {
+                    "title": "加载VAE"
+                }
+            },
+            "121": {
+                "inputs": {
+                    "samples": [
+                        "125",
+                        0
+                    ],
+                    "vae": [
+                        "120",
+                        0
+                    ]
+                },
+                "class_type": "VAEDecodeAudio",
+                "_meta": {
+                    "title": "VAE解码（音频）"
+                }
+            },
+            "122": {
+                "inputs": {
+                    "samples": [
+                        "125",
+                        0
+                    ],
+                    "vae": [
+                        "119",
+                        0
+                    ]
+                },
+                "class_type": "VAEDecode",
+                "_meta": {
+                    "title": "VAE解码"
+                }
+            },
+            "123": {
+                "inputs": {
+                    "sampler_name": "res_multistep"
+                },
+                "class_type": "KSamplerSelect",
+                "_meta": {
+                    "title": "K采样器选择"
+                }
+            },
+            "124": {
+                "inputs": {
+                    "scheduler": "simple",
+                    "steps": 4,
+                    "denoise": 1,
+                    "model": [
+                        "517",
+                        0
+                    ]
+                },
+                "class_type": "BasicScheduler",
+                "_meta": {
+                    "title": "基本调度器"
+                }
+            },
+            "125": {
+                "inputs": {
+                    "noise": [
+                        "129",
+                        0
+                    ],
+                    "guider": [
+                        "126",
+                        0
+                    ],
+                    "sampler": [
+                        "123",
+                        0
+                    ],
+                    "sigmas": [
+                        "124",
+                        0
+                    ],
+                    "latent_image": [
+                        "136",
+                        1
+                    ]
+                },
+                "class_type": "SamplerCustomAdvanced",
+                "_meta": {
+                    "title": "自定义采样器（高级）"
+                }
+            },
+            "126": {
+                "inputs": {
+                    "model": [
+                        "517",
+                        0
+                    ],
+                    "conditioning": [
+                        "136",
+                        0
+                    ]
+                },
+                "class_type": "BasicGuider",
+                "_meta": {
+                    "title": "基本引导器"
+                }
+            },
+            "127": {
+                "inputs": {
+                    "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+                    "weight_dtype": "default"
+                },
+                "class_type": "UNETLoader",
+                "_meta": {
+                    "title": "UNet加载器"
+                }
+            },
+            "128": {
+                "inputs": {
+                    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+                    "type": "minimax",
+                    "device": "default"
+                },
+                "class_type": "CLIPLoader",
+                "_meta": {
+                    "title": "加载CLIP"
+                }
+            },
+            "129": {
+                "inputs": {
+                    "noise_seed": 850939744515023
+                },
+                "class_type": "RandomNoise",
+                "_meta": {
+                    "title": "随机噪波"
+                }
+            },
+            "130": {
+                "inputs": {
+                    "fps": 24,
+                    "bit_depth": 8,
+                    "color_space": "sRGB",
+                    "codec": "none",
+                    "images": [
+                        "122",
+                        0
+                    ],
+                    "audio": [
+                        "121",
+                        0
+                    ]
+                },
+                "class_type": "CreateVideo",
+                "_meta": {
+                    "title": "创建视频"
+                }
+            },
+            "131": {
+                "inputs": {
+                    "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+                    "values.a": [
+                        "132",
+                        0
+                    ]
+                },
+                "class_type": "ComfyMathExpression",
+                "_meta": {
+                    "title": "数学表达式"
+                }
+            },
+            "132": {
+                "inputs": {
+                    "value": 2
+                },
+                "class_type": "PrimitiveFloat",
+                "_meta": {
+                    "title": "Float (Duration)"
+                }
+            },
+            "136": {
+                "inputs": {
+                    "prompt": [
+                        "528",
+                        0
+                    ],
+                    "width": [
+                        "115",
+                        0
+                    ],
+                    "height": [
+                        "115",
+                        1
+                    ],
+                    "length": [
+                        "131",
+                        1
+                    ],
+                    "ref_image_size": "match",
+                    "clip": [
+                        "128",
+                        0
+                    ],
+                    "vae": [
+                        "119",
+                        0
+                    ],
+                    "audio_vae": [
+                        "120",
+                        0
+                    ],
+                    "ref_images.ref_image_0": [
+                        "137",
+                        0
+                    ],
+                    "ref_images.ref_image_1": [
+                        "139",
+                        0
+                    ],
+                    "ref_videos.ref_video_0": [
+                        "524",
+                        0
+                    ]
+                },
+                "class_type": "MiniMaxH3ReferenceToVideo",
+                "_meta": {
+                    "title": "MiniMax H3 参考转视频"
+                }
+            },
+            "137": {
+                "inputs": {
+                    "image": "jNO2rhWWd9grMlHHt_ei9hMDSiw_0GxJL_9AWWGLmYoqTU5CcadhdFX1wTFp8jd3EL76c88OSTyOGM_R48JLuA.webp"
+                },
+                "class_type": "LoadImage",
+                "_meta": {
+                    "title": "加载图像"
+                }
+            },
+            "139": {
+                "inputs": {
+                    "image": "Lucy_Edgerunners_Render.webp"
+                },
+                "class_type": "LoadImage",
+                "_meta": {
+                    "title": "加载图像"
+                }
+            },
+            "506": {
+                "inputs": {
+                    "any_02": [
+                        "510",
+                        0
+                    ]
+                },
+                "class_type": "Any Switch (rgthree)",
+                "_meta": {
+                    "title": "Any Switch (rgthree)"
+                }
+            },
+            "507": {
+                "inputs": {
+                    "indexes": "1, 15, 35, 55",
+                    "images": [
+                        "515",
+                        0
+                    ]
+                },
+                "class_type": "GetImagesFromBatchIndexed",
+                "_meta": {
+                    "title": "Get Images From Batch Indexed"
+                }
+            },
+            "510": {
+                "inputs": {
+                    "num_columns": 2,
+                    "match_image_size": false,
+                    "max_resolution": 4096,
+                    "images": [
+                        "507",
+                        0
+                    ]
+                },
+                "class_type": "ImageConcatFromBatch",
+                "_meta": {
+                    "title": "Image Concatenate From Batch"
+                }
+            },
+            "511": {
+                "inputs": {
+                    "resize_type": "scale by multiplier",
+                    "resize_type.multiplier": 1,
+                    "scale_method": "lanczos",
+                    "input": [
+                        "506",
+                        0
+                    ]
+                },
+                "class_type": "ResizeImageMaskNode",
+                "_meta": {
+                    "title": "调整图像/掩码大小"
+                }
+            },
+            "515": {
+                "inputs": {
+                    "video": [
+                        "92",
+                        0
+                    ]
+                },
+                "class_type": "GetVideoComponents",
+                "_meta": {
+                    "title": "获取视频元素"
+                }
+            },
+            "517": {
+                "inputs": {
+                    "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+                    "strength_model": 1,
+                    "model": [
+                        "127",
+                        0
+                    ]
+                },
+                "class_type": "LoraLoaderModelOnly",
+                "_meta": {
+                    "title": "LoRA加载器（仅模型）"
+                }
+            },
+            "524": {
+                "inputs": {
+                    "video": [
+                        "531",
+                        0
+                    ]
+                },
+                "class_type": "GetVideoComponents",
+                "_meta": {
+                    "title": "获取视频元素"
+                }
+            },
+            "528": {
+                "inputs": {
+                    "value": "subject_definitions:\n  <Picture 1>: First figure reference image. For the same individual, all facial features (features of the face), hairstyle, skin tone, makeup, and other appearance details must strictly follow this image.\n  <Picture 2>: Second figure reference image. For the same individual, all outfit details including body shape, clothing style, color, accessories, footwear, etc., must strictly follow this image.\n  <Video 1>: Reference for character movement and camera motion. Character movements and camera motions must strictly adhere to this video, with every frame matched precisely.\n  \n  All the above reference images depict the same person. Throughout the entire film, the facial features, hairstyle, body proportions, clothing, and accessories of the character must strictly match the reference images. No attire shall be taken from any other reference image. No new elements or substitutions for any setting elements explicitly shown in the reference images are permitted.\n\nsummary:\n  2-second vertical screen; plain light gray studio background with even soft lighting. The sole protagonist is the person depicted in subject_definitions. The protagonist's face strictly follows <Picture 1>, body shape strictly follows <Picture 2>, and clothing, accessories, and footwear primarily follow <Picture 2>. The camera orbits around the character while the person remains completely still within the frame.\n\nretention_analysis:\n  All reference images in subject_definitions jointly lock the character's identity: facial face references determine facial features and hairstyle details, serving as the consistency anchor for the entire film; references containing the body determine body proportions, attire, and accessories; side-profile references determine body silhouette and thickness. Perspectives and body parts not covered in the reference images (e.g., back hairstyle and rear clothing details when no back view is provided) shall be reasonably inferred and completed by the model based on the characteristics of the same person already shown in the reference images. Inferred results must be self-consistent with the style, color palette, material, and body type of the provided references and must not introduce any new elements conflicting with the reference images.\n\ndetailed_description:\n  The character's face, features, and hairstyle must strictly match <Picture 1>. The expression should be natural and relaxed, remaining unchanged throughout, but without appearing stiff. Movements strictly follow <Video 1>; the character remains still within the frame while only the camera orbits around them.\n  \n  The character maintains a natural upright standing posture with hands kept at their sides. The composition is full-body vertical. All body proportions, full-body attire, accessories, footwear, and dress details must strictly adhere to reference image <Picture 2> and be consistently completed across other viewpoints. Background is plain light gray with extremely subtle studio floor noise; clothing displays very fine fabric friction sounds; no dialogue or human voice.\n  \n  The camera performs a circular orbit around the character, always centered on them while maintaining a constant distance. This sequentially showcases full-body frontal, side, and rear views, constituting standard three-view orthographic projections of the character. The person remains completely still within the lens while the camera moves; there is no dolly, truck, tilt, or motion blur. Imaging is sharp and clear, color reproduction is accurate, and the overall presentation exhibits a clean portrait photography texture.\n\nnon_diegetic_music:\n  Minimalist ambient electronic in C major, 60 BPM, voiceless, extremely low volume nearly at the bottom layer, with a clean fade-out and conclusion at the end of the 2 seconds.\n\nnegative_constraints:\n  Prohibit camera dolly, truck, pan, or tilt; prohibit any motion other than character movement and blinking; prohibit motion blur; prohibit transition fades, dissolves, and cross-fades; prohibit AI skin smoothing, retouching filter aesthetics, plastic texture, CG rendering look, or the uncanny valley effect; prohibit altering the gender characteristics, age, facial features, attire, and accessories of the person depicted in the reference images."
+                },
+                "class_type": "PrimitiveStringMultiline",
+                "_meta": {
+                    "title": "人像多视图提示词"
+                }
+            },
+            "529": {
+                "inputs": {
+                    "file": "orbit_check_f1.png0001-0060 (1).mp4",
+                    "video-preview": ""
+                },
+                "class_type": "LoadVideo",
+                "_meta": {
+                    "title": "加载视频"
+                }
+            },
+            "531": {
+                "inputs": {
+                    "file": "4view.mp4",
+                    "video-preview": ""
+                },
+                "class_type": "LoadVideo",
+                "_meta": {
+                    "title": "加载视频"
+                }
+            },
+            "532": {
+                "inputs": {
+                    "filename_prefix": "3view",
+                    "images": [
+                        "506",
+                        0
+                    ]
+                },
+                "class_type": "SaveImage",
+                "_meta": {
+                    "title": "保存图像"
+                }
+            }
+        },
+        "status": "ok",
+        "statusText": "",
+        "outputs": [
+            {
+                "filename": "4view.mp4",
+                "subfolder": "",
+                "type": "input",
+                "name": "4view.mp4"
+            },
+            {
+                "filename": "MiniMax_H3_00018_.mp4",
+                "subfolder": "video",
+                "type": "output",
+                "name": "video/MiniMax_H3_00018_.mp4"
+            },
+            {
+                "filename": "3view_00001_.png",
+                "subfolder": "",
+                "type": "output",
+                "name": "3view_00001_.png"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "video_minimax_h3_3view.json",
+        "time": "2026-12-27T16:40:15.741Z",
+        "workflow": {
+            "92": {
+                "inputs": {
+                    "filename_prefix": "video/MiniMax_H3",
+                    "format": "auto",
+                    "format.codec": "auto",
+                    "codec": "auto",
+                    "video": [
+                        "130",
+                        0
+                    ]
+                },
+                "class_type": "SaveVideo",
+                "_meta": {
+                    "title": "保存视频"
+                }
+            },
+            "115": {
+                "inputs": {
+                    "aspect_ratio": "9:16 (Portrait Widescreen)",
+                    "megapixels": 0.5,
+                    "multiple": 32
+                },
+                "class_type": "ResolutionSelector",
+                "_meta": {
+                    "title": "Resolution Selector (Size)"
+                }
+            },
+            "119": {
+                "inputs": {
+                    "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+                },
+                "class_type": "VAELoader",
+                "_meta": {
+                    "title": "加载VAE"
+                }
+            },
+            "120": {
+                "inputs": {
+                    "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+                },
+                "class_type": "VAELoader",
+                "_meta": {
+                    "title": "加载VAE"
+                }
+            },
+            "121": {
+                "inputs": {
+                    "samples": [
+                        "125",
+                        0
+                    ],
+                    "vae": [
+                        "120",
+                        0
+                    ]
+                },
+                "class_type": "VAEDecodeAudio",
+                "_meta": {
+                    "title": "VAE解码（音频）"
+                }
+            },
+            "122": {
+                "inputs": {
+                    "samples": [
+                        "125",
+                        0
+                    ],
+                    "vae": [
+                        "119",
+                        0
+                    ]
+                },
+                "class_type": "VAEDecode",
+                "_meta": {
+                    "title": "VAE解码"
+                }
+            },
+            "123": {
+                "inputs": {
+                    "sampler_name": "res_multistep"
+                },
+                "class_type": "KSamplerSelect",
+                "_meta": {
+                    "title": "K采样器选择"
+                }
+            },
+            "124": {
+                "inputs": {
+                    "scheduler": "simple",
+                    "steps": 4,
+                    "denoise": 1,
+                    "model": [
+                        "517",
+                        0
+                    ]
+                },
+                "class_type": "BasicScheduler",
+                "_meta": {
+                    "title": "基本调度器"
+                }
+            },
+            "125": {
+                "inputs": {
+                    "noise": [
+                        "129",
+                        0
+                    ],
+                    "guider": [
+                        "126",
+                        0
+                    ],
+                    "sampler": [
+                        "123",
+                        0
+                    ],
+                    "sigmas": [
+                        "124",
+                        0
+                    ],
+                    "latent_image": [
+                        "136",
+                        1
+                    ]
+                },
+                "class_type": "SamplerCustomAdvanced",
+                "_meta": {
+                    "title": "自定义采样器（高级）"
+                }
+            },
+            "126": {
+                "inputs": {
+                    "model": [
+                        "517",
+                        0
+                    ],
+                    "conditioning": [
+                        "136",
+                        0
+                    ]
+                },
+                "class_type": "BasicGuider",
+                "_meta": {
+                    "title": "基本引导器"
+                }
+            },
+            "127": {
+                "inputs": {
+                    "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+                    "weight_dtype": "default"
+                },
+                "class_type": "UNETLoader",
+                "_meta": {
+                    "title": "UNet加载器"
+                }
+            },
+            "128": {
+                "inputs": {
+                    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+                    "type": "minimax",
+                    "device": "default"
+                },
+                "class_type": "CLIPLoader",
+                "_meta": {
+                    "title": "加载CLIP"
+                }
+            },
+            "129": {
+                "inputs": {
+                    "noise_seed": 850939744515023
+                },
+                "class_type": "RandomNoise",
+                "_meta": {
+                    "title": "随机噪波"
+                }
+            },
+            "130": {
+                "inputs": {
+                    "fps": 24,
+                    "bit_depth": 8,
+                    "color_space": "sRGB",
+                    "codec": "none",
+                    "images": [
+                        "122",
+                        0
+                    ],
+                    "audio": [
+                        "121",
+                        0
+                    ]
+                },
+                "class_type": "CreateVideo",
+                "_meta": {
+                    "title": "创建视频"
+                }
+            },
+            "131": {
+                "inputs": {
+                    "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+                    "values.a": [
+                        "132",
+                        0
+                    ]
+                },
+                "class_type": "ComfyMathExpression",
+                "_meta": {
+                    "title": "数学表达式"
+                }
+            },
+            "132": {
+                "inputs": {
+                    "value": 2
+                },
+                "class_type": "PrimitiveFloat",
+                "_meta": {
+                    "title": "Float (Duration)"
+                }
+            },
+            "136": {
+                "inputs": {
+                    "prompt": [
+                        "528",
+                        0
+                    ],
+                    "width": [
+                        "115",
+                        0
+                    ],
+                    "height": [
+                        "115",
+                        1
+                    ],
+                    "length": [
+                        "131",
+                        1
+                    ],
+                    "ref_image_size": "match",
+                    "clip": [
+                        "128",
+                        0
+                    ],
+                    "vae": [
+                        "119",
+                        0
+                    ],
+                    "audio_vae": [
+                        "120",
+                        0
+                    ],
+                    "ref_images.ref_image_0": [
+                        "137",
+                        0
+                    ],
+                    "ref_images.ref_image_1": [
+                        "139",
+                        0
+                    ],
+                    "ref_videos.ref_video_0": [
+                        "524",
+                        0
+                    ]
+                },
+                "class_type": "MiniMaxH3ReferenceToVideo",
+                "_meta": {
+                    "title": "MiniMax H3 参考转视频"
+                }
+            },
+            "137": {
+                "inputs": {
+                    "image": "ComfyUI_temp_mgqtk_00002_.png"
+                },
+                "class_type": "LoadImage",
+                "_meta": {
+                    "title": "加载图像"
+                }
+            },
+            "139": {
+                "inputs": {
+                    "image": "å±_å¹_æ_ªå_¾ 2026-12-19 202445.webp"
+                },
+                "class_type": "LoadImage",
+                "_meta": {
+                    "title": "加载图像"
+                }
+            },
+            "506": {
+                "inputs": {
+                    "any_02": [
+                        "510",
+                        0
+                    ]
+                },
+                "class_type": "Any Switch (rgthree)",
+                "_meta": {
+                    "title": "Any Switch (rgthree)"
+                }
+            },
+            "507": {
+                "inputs": {
+                    "indexes": "1, 15, 35, 55",
+                    "images": [
+                        "515",
+                        0
+                    ]
+                },
+                "class_type": "GetImagesFromBatchIndexed",
+                "_meta": {
+                    "title": "Get Images From Batch Indexed"
+                }
+            },
+            "510": {
+                "inputs": {
+                    "num_columns": 2,
+                    "match_image_size": false,
+                    "max_resolution": 4096,
+                    "images": [
+                        "507",
+                        0
+                    ]
+                },
+                "class_type": "ImageConcatFromBatch",
+                "_meta": {
+                    "title": "Image Concatenate From Batch"
+                }
+            },
+            "511": {
+                "inputs": {
+                    "resize_type": "scale by multiplier",
+                    "resize_type.multiplier": 1,
+                    "scale_method": "lanczos",
+                    "input": [
+                        "506",
+                        0
+                    ]
+                },
+                "class_type": "ResizeImageMaskNode",
+                "_meta": {
+                    "title": "调整图像/掩码大小"
+                }
+            },
+            "515": {
+                "inputs": {
+                    "video": [
+                        "92",
+                        0
+                    ]
+                },
+                "class_type": "GetVideoComponents",
+                "_meta": {
+                    "title": "获取视频元素"
+                }
+            },
+            "517": {
+                "inputs": {
+                    "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+                    "strength_model": 1,
+                    "model": [
+                        "127",
+                        0
+                    ]
+                },
+                "class_type": "LoraLoaderModelOnly",
+                "_meta": {
+                    "title": "LoRA加载器（仅模型）"
+                }
+            },
+            "524": {
+                "inputs": {
+                    "video": [
+                        "531",
+                        0
+                    ]
+                },
+                "class_type": "GetVideoComponents",
+                "_meta": {
+                    "title": "获取视频元素"
+                }
+            },
+            "528": {
+                "inputs": {
+                    "value": "subject_definitions:\n  <Picture 1>: First figure reference image. For the same individual, all facial features (features of the face), hairstyle, skin tone, makeup, and other appearance details must strictly follow this image.\n  <Picture 2>: Second figure reference image. For the same individual, all outfit details including body shape, clothing style, color, accessories, footwear, etc., must strictly follow this image.\n  <Video 1>: Reference for character movement and camera motion. Character movements and camera motions must strictly adhere to this video, with every frame matched precisely.\n  \n  All the above reference images depict the same person. Throughout the entire film, the facial features, hairstyle, body proportions, clothing, and accessories of the character must strictly match the reference images. No attire shall be taken from any other reference image. No new elements or substitutions for any setting elements explicitly shown in the reference images are permitted.\n\nsummary:\n  2-second vertical screen; plain light gray studio background with even soft lighting. The sole protagonist is the person depicted in subject_definitions. The protagonist's face strictly follows <Picture 1>, body shape strictly follows <Picture 2>, and clothing, accessories, and footwear primarily follow <Picture 2>. The camera orbits around the character while the person remains completely still within the frame.\n\nretention_analysis:\n  All reference images in subject_definitions jointly lock the character's identity: facial face references determine facial features and hairstyle details, serving as the consistency anchor for the entire film; references containing the body determine body proportions, attire, and accessories; side-profile references determine body silhouette and thickness. Perspectives and body parts not covered in the reference images (e.g., back hairstyle and rear clothing details when no back view is provided) shall be reasonably inferred and completed by the model based on the characteristics of the same person already shown in the reference images. Inferred results must be self-consistent with the style, color palette, material, and body type of the provided references and must not introduce any new elements conflicting with the reference images.\n\ndetailed_description:\n  The character's face, features, and hairstyle must strictly match <Picture 1>. The expression should be natural and relaxed, remaining unchanged throughout, but without appearing stiff. Movements strictly follow <Video 1>; the character remains still within the frame while only the camera orbits around them.\n  \n  The character maintains a natural upright standing posture with hands kept at their sides. The composition is full-body vertical. All body proportions, full-body attire, accessories, footwear, and dress details must strictly adhere to reference image <Picture 2> and be consistently completed across other viewpoints. Background is plain light gray with extremely subtle studio floor noise; clothing displays very fine fabric friction sounds; no dialogue or human voice.\n  \n  The camera performs a circular orbit around the character, always centered on them while maintaining a constant distance. This sequentially showcases full-body frontal, side, and rear views, constituting standard three-view orthographic projections of the character. The person remains completely still within the lens while the camera moves; there is no dolly, truck, tilt, or motion blur. Imaging is sharp and clear, color reproduction is accurate, and the overall presentation exhibits a clean portrait photography texture.\n\nnon_diegetic_music:\n  Minimalist ambient electronic in C major, 60 BPM, voiceless, extremely low volume nearly at the bottom layer, with a clean fade-out and conclusion at the end of the 2 seconds.\n\nnegative_constraints:\n  Prohibit camera dolly, truck, pan, or tilt; prohibit any motion other than character movement and blinking; prohibit motion blur; prohibit transition fades, dissolves, and cross-fades; prohibit AI skin smoothing, retouching filter aesthetics, plastic texture, CG rendering look, or the uncanny valley effect; prohibit altering the gender characteristics, age, facial features, attire, and accessories of the person depicted in the reference images."
+                },
+                "class_type": "PrimitiveStringMultiline",
+                "_meta": {
+                    "title": "人像多视图提示词"
+                }
+            },
+            "529": {
+                "inputs": {
+                    "file": "orbit_check_f1.png0001-0060 (1).mp4",
+                    "video-preview": ""
+                },
+                "class_type": "LoadVideo",
+                "_meta": {
+                    "title": "加载视频"
+                }
+            },
+            "531": {
+                "inputs": {
+                    "file": "4view.mp4",
+                    "video-preview": ""
+                },
+                "class_type": "LoadVideo",
+                "_meta": {
+                    "title": "加载视频"
+                }
+            },
+            "532": {
+                "inputs": {
+                    "filename_prefix": "3view",
+                    "images": [
+                        "506",
+                        0
+                    ]
+                },
+                "class_type": "SaveImage",
+                "_meta": {
+                    "title": "保存图像"
+                }
+            }
+        },
+        "status": "ok",
+        "statusText": "",
+        "outputs": [
+            {
+                "filename": "MiniMax_H3_00019_.mp4",
+                "subfolder": "video",
+                "type": "output",
+                "name": "video/MiniMax_H3_00019_.mp4"
+            },
+            {
+                "filename": "3view_00002_.png",
+                "subfolder": "",
+                "type": "output",
+                "name": "3view_00002_.png"
+            },
+            {
+                "filename": "4view.mp4",
+                "subfolder": "",
+                "type": "input",
+                "name": "4view.mp4"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "name": "video_minimax_h3_3view.json",
+        "time": "2026-12-27T16:40:40.867Z",
+        "workflow": {
+            "92": {
+                "inputs": {
+                    "filename_prefix": "video/MiniMax_H3",
+                    "format": "auto",
+                    "format.codec": "auto",
+                    "codec": "auto",
+                    "video": [
+                        "130",
+                        0
+                    ]
+                },
+                "class_type": "SaveVideo",
+                "_meta": {
+                    "title": "保存视频"
+                }
+            },
+            "115": {
+                "inputs": {
+                    "aspect_ratio": "9:16 (Portrait Widescreen)",
+                    "megapixels": 0.5,
+                    "multiple": 32
+                },
+                "class_type": "ResolutionSelector",
+                "_meta": {
+                    "title": "Resolution Selector (Size)"
+                }
+            },
+            "119": {
+                "inputs": {
+                    "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+                },
+                "class_type": "VAELoader",
+                "_meta": {
+                    "title": "加载VAE"
+                }
+            },
+            "120": {
+                "inputs": {
+                    "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+                },
+                "class_type": "VAELoader",
+                "_meta": {
+                    "title": "加载VAE"
+                }
+            },
+            "121": {
+                "inputs": {
+                    "samples": [
+                        "125",
+                        0
+                    ],
+                    "vae": [
+                        "120",
+                        0
+                    ]
+                },
+                "class_type": "VAEDecodeAudio",
+                "_meta": {
+                    "title": "VAE解码（音频）"
+                }
+            },
+            "122": {
+                "inputs": {
+                    "samples": [
+                        "125",
+                        0
+                    ],
+                    "vae": [
+                        "119",
+                        0
+                    ]
+                },
+                "class_type": "VAEDecode",
+                "_meta": {
+                    "title": "VAE解码"
+                }
+            },
+            "123": {
+                "inputs": {
+                    "sampler_name": "res_multistep"
+                },
+                "class_type": "KSamplerSelect",
+                "_meta": {
+                    "title": "K采样器选择"
+                }
+            },
+            "124": {
+                "inputs": {
+                    "scheduler": "simple",
+                    "steps": 4,
+                    "denoise": 1,
+                    "model": [
+                        "517",
+                        0
+                    ]
+                },
+                "class_type": "BasicScheduler",
+                "_meta": {
+                    "title": "基本调度器"
+                }
+            },
+            "125": {
+                "inputs": {
+                    "noise": [
+                        "129",
+                        0
+                    ],
+                    "guider": [
+                        "126",
+                        0
+                    ],
+                    "sampler": [
+                        "123",
+                        0
+                    ],
+                    "sigmas": [
+                        "124",
+                        0
+                    ],
+                    "latent_image": [
+                        "136",
+                        1
+                    ]
+                },
+                "class_type": "SamplerCustomAdvanced",
+                "_meta": {
+                    "title": "自定义采样器（高级）"
+                }
+            },
+            "126": {
+                "inputs": {
+                    "model": [
+                        "517",
+                        0
+                    ],
+                    "conditioning": [
+                        "136",
+                        0
+                    ]
+                },
+                "class_type": "BasicGuider",
+                "_meta": {
+                    "title": "基本引导器"
+                }
+            },
+            "127": {
+                "inputs": {
+                    "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+                    "weight_dtype": "default"
+                },
+                "class_type": "UNETLoader",
+                "_meta": {
+                    "title": "UNet加载器"
+                }
+            },
+            "128": {
+                "inputs": {
+                    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+                    "type": "minimax",
+                    "device": "default"
+                },
+                "class_type": "CLIPLoader",
+                "_meta": {
+                    "title": "加载CLIP"
+                }
+            },
+            "129": {
+                "inputs": {
+                    "noise_seed": 850939744515023
+                },
+                "class_type": "RandomNoise",
+                "_meta": {
+                    "title": "随机噪波"
+                }
+            },
+            "130": {
+                "inputs": {
+                    "fps": 24,
+                    "bit_depth": 8,
+                    "color_space": "sRGB",
+                    "codec": "none",
+                    "images": [
+                        "122",
+                        0
+                    ],
+                    "audio": [
+                        "121",
+                        0
+                    ]
+                },
+                "class_type": "CreateVideo",
+                "_meta": {
+                    "title": "创建视频"
+                }
+            },
+            "131": {
+                "inputs": {
+                    "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+                    "values.a": [
+                        "132",
+                        0
+                    ]
+                },
+                "class_type": "ComfyMathExpression",
+                "_meta": {
+                    "title": "数学表达式"
+                }
+            },
+            "132": {
+                "inputs": {
+                    "value": 2
+                },
+                "class_type": "PrimitiveFloat",
+                "_meta": {
+                    "title": "Float (Duration)"
+                }
+            },
+            "136": {
+                "inputs": {
+                    "prompt": [
+                        "528",
+                        0
+                    ],
+                    "width": [
+                        "115",
+                        0
+                    ],
+                    "height": [
+                        "115",
+                        1
+                    ],
+                    "length": [
+                        "131",
+                        1
+                    ],
+                    "ref_image_size": "match",
+                    "clip": [
+                        "128",
+                        0
+                    ],
+                    "vae": [
+                        "119",
+                        0
+                    ],
+                    "audio_vae": [
+                        "120",
+                        0
+                    ],
+                    "ref_images.ref_image_0": [
+                        "137",
+                        0
+                    ],
+                    "ref_images.ref_image_1": [
+                        "139",
+                        0
+                    ],
+                    "ref_videos.ref_video_0": [
+                        "524",
+                        0
+                    ]
+                },
+                "class_type": "MiniMaxH3ReferenceToVideo",
+                "_meta": {
+                    "title": "MiniMax H3 参考转视频"
+                }
+            },
+            "137": {
+                "inputs": {
+                    "image": "ComfyUI_temp_mgqtk_00002_.png"
+                },
+                "class_type": "LoadImage",
+                "_meta": {
+                    "title": "加载图像"
+                }
+            },
+            "139": {
+                "inputs": {
+                    "image": "ComfyUI_00048_.png"
+                },
+                "class_type": "LoadImage",
+                "_meta": {
+                    "title": "加载图像"
+                }
+            },
+            "506": {
+                "inputs": {
+                    "any_02": [
+                        "510",
+                        0
+                    ]
+                },
+                "class_type": "Any Switch (rgthree)",
+                "_meta": {
+                    "title": "Any Switch (rgthree)"
+                }
+            },
+            "507": {
+                "inputs": {
+                    "indexes": "1, 15, 35, 55",
+                    "images": [
+                        "515",
+                        0
+                    ]
+                },
+                "class_type": "GetImagesFromBatchIndexed",
+                "_meta": {
+                    "title": "Get Images From Batch Indexed"
+                }
+            },
+            "510": {
+                "inputs": {
+                    "num_columns": 2,
+                    "match_image_size": false,
+                    "max_resolution": 4096,
+                    "images": [
+                        "507",
+                        0
+                    ]
+                },
+                "class_type": "ImageConcatFromBatch",
+                "_meta": {
+                    "title": "Image Concatenate From Batch"
+                }
+            },
+            "511": {
+                "inputs": {
+                    "resize_type": "scale by multiplier",
+                    "resize_type.multiplier": 1,
+                    "scale_method": "lanczos",
+                    "input": [
+                        "506",
+                        0
+                    ]
+                },
+                "class_type": "ResizeImageMaskNode",
+                "_meta": {
+                    "title": "调整图像/掩码大小"
+                }
+            },
+            "515": {
+                "inputs": {
+                    "video": [
+                        "92",
+                        0
+                    ]
+                },
+                "class_type": "GetVideoComponents",
+                "_meta": {
+                    "title": "获取视频元素"
+                }
+            },
+            "517": {
+                "inputs": {
+                    "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+                    "strength_model": 1,
+                    "model": [
+                        "127",
+                        0
+                    ]
+                },
+                "class_type": "LoraLoaderModelOnly",
+                "_meta": {
+                    "title": "LoRA加载器（仅模型）"
+                }
+            },
+            "524": {
+                "inputs": {
+                    "video": [
+                        "531",
+                        0
+                    ]
+                },
+                "class_type": "GetVideoComponents",
+                "_meta": {
+                    "title": "获取视频元素"
+                }
+            },
+            "528": {
+                "inputs": {
+                    "value": "subject_definitions:\n  <Picture 1>: First figure reference image. For the same individual, all facial features (features of the face), hairstyle, skin tone, makeup, and other appearance details must strictly follow this image.\n  <Picture 2>: Second figure reference image. For the same individual, all outfit details including body shape, clothing style, color, accessories, footwear, etc., must strictly follow this image.\n  <Picture 3>: Third figure reference image. Additional supplementation for the same individual's outfit details such as body shape, clothing style, color, accessories, footwear, etc.\n  <Video 1>: Reference for character movement and camera motion. Character movements and camera motions must strictly adhere to this video, with every frame matched precisely.\n  \n  All the above reference images depict the same person. Throughout the entire film, the facial features, hairstyle, body proportions, clothing, and accessories of the character must strictly match the reference images. No attire shall be taken from any other reference image. No new elements or substitutions for any setting elements explicitly shown in the reference images are permitted.\n\nsummary:\n  2-second vertical screen; plain light gray studio background with even soft lighting. The sole protagonist is the person depicted in subject_definitions. The protagonist's face strictly follows <Picture 1>, body shape strictly follows <Picture 2>, and clothing, accessories, and footwear primarily follow <Picture 2>. The camera orbits around the character while the person remains completely still within the frame.\n\nretention_analysis:\n  All reference images in subject_definitions jointly lock the character's identity: facial face references determine facial features and hairstyle details, serving as the consistency anchor for the entire film; references containing the body determine body proportions, attire, and accessories; side-profile references determine body silhouette and thickness. Perspectives and body parts not covered in the reference images (e.g., back hairstyle and rear clothing details when no back view is provided) shall be reasonably inferred and completed by the model based on the characteristics of the same person already shown in the reference images. Inferred results must be self-consistent with the style, color palette, material, and body type of the provided references and must not introduce any new elements conflicting with the reference images.\n\ndetailed_description:\n  The character's face, features, and hairstyle must strictly match <Picture 1>. The expression should be natural and relaxed, remaining unchanged throughout, but without appearing stiff. Movements strictly follow <Video 1>; the character remains still within the frame while only the camera orbits around them.\n  \n  The character maintains a natural upright standing posture with hands kept at their sides. The composition is full-body vertical. All body proportions, full-body attire, accessories, footwear, and dress details must strictly adhere to reference image <Picture 2> and be consistently completed across other viewpoints. Background is plain light gray with extremely subtle studio floor noise; clothing displays very fine fabric friction sounds; no dialogue or human voice.\n  \n  The camera performs a circular orbit around the character, always centered on them while maintaining a constant distance. This sequentially showcases full-body frontal, side, and rear views, constituting standard three-view orthographic projections of the character. The person remains completely still within the lens while the camera moves; there is no dolly, truck, tilt, or motion blur. Imaging is sharp and clear, color reproduction is accurate, and the overall presentation exhibits a clean portrait photography texture.\n\nnon_diegetic_music:\n  Minimalist ambient electronic in C major, 60 BPM, voiceless, extremely low volume nearly at the bottom layer, with a clean fade-out and conclusion at the end of the 2 seconds.\n\nnegative_constraints:\n  Prohibit camera dolly, truck, pan, or tilt; prohibit any motion other than character movement and blinking; prohibit motion blur; prohibit transition fades, dissolves, and cross-fades; prohibit AI skin smoothing, retouching filter aesthetics, plastic texture, CG rendering look, or the uncanny valley effect; prohibit altering the gender characteristics, age, facial features, attire, and accessories of the person depicted in the reference images."
+                },
+                "class_type": "PrimitiveStringMultiline",
+                "_meta": {
+                    "title": "人像多视图提示词"
+                }
+            },
+            "529": {
+                "inputs": {
+                    "file": "orbit_check_f1.png0001-0060 (1).mp4",
+                    "video-preview": ""
+                },
+                "class_type": "LoadVideo",
+                "_meta": {
+                    "title": "加载视频"
+                }
+            },
+            "531": {
+                "inputs": {
+                    "file": "4view.mp4",
+                    "video-preview": ""
+                },
+                "class_type": "LoadVideo",
+                "_meta": {
+                    "title": "加载视频"
+                }
+            },
+            "532": {
+                "inputs": {
+                    "filename_prefix": "3view",
+                    "images": [
+                        "506",
+                        0
+                    ]
+                },
+                "class_type": "SaveImage",
+                "_meta": {
+                    "title": "保存图像"
+                }
+            }
+        },
+        "status": "ok",
+        "statusText": "",
+        "outputs": [
+            {
+                "filename": "MiniMax_H3_00020_.mp4",
+                "subfolder": "video",
+                "type": "output",
+                "name": "video/MiniMax_H3_00020_.mp4"
+            },
+            {
+                "filename": "3view_00003_.png",
+                "subfolder": "",
+                "type": "output",
+                "name": "3view_00003_.png"
+            },
+            {
+                "filename": "4view.mp4",
+                "subfolder": "",
+                "type": "input",
+                "name": "4view.mp4"
+            }
+        ]
+    }
+]

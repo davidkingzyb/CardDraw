@@ -1,0 +1,562 @@
+/* ============================================================
+   ComfyUI 批处理任务管理工具 · 样式表（深色主题）
+   ============================================================ */
+
+:root {
+  --bg: #16181d;
+  --panel: #1f232b;
+  --panel-2: #262b35;
+  --border: #333a47;
+  --text: #e6e9ef;
+  --text-dim: #8b93a5;
+  --accent: #4ba7ef;
+  --danger: #ef6b6b;
+  --success: #58c97e;
+  --warning: #e0b34d;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== 顶栏 ===== */
+header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+header h1 {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+header .spacer { flex: 1; }
+.btn {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { background: #2e3442; border-color: var(--accent); }
+.btn.primary { background: #1d4f78; border-color: var(--accent); }
+.btn.primary:hover { background: #23608f; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ===== 主体两栏 ===== */
+main {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  min-height: 0; /* 允许子元素滚动 */
+}
+.col-left {
+  flex: 0 0 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* ===== 中栏：上下二分 —— 上 JSON 展示 / 下 Prompt 管理（第十一步） ===== */
+.col-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.json-box {
+  flex: 1 1 130px;
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+}
+.panelrow{
+  flex:1;
+  max-height: 120px;
+  overflow: auto;
+}
+
+/* 自定义深色滚动条 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #3a4150; border-radius: 5px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #4a5364; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.panel h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* ===== 上传区 ===== */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+.dropzone:hover { border-color: var(--accent); }
+.dropzone.dragover {
+  border-color: var(--success);
+  background: rgba(88, 201, 126, .07);
+}
+.dropzone .icon { font-size: 34px; line-height: 1; }
+.dropzone .hint { margin-top: 8px; color: var(--text-dim); }
+.dropzone .hint em { color: var(--accent); font-style: normal; text-decoration: underline; }
+#fileInput { display: none; }
+
+.msg { margin-top: 10px; display: none; }
+.msg.error {
+  display: block;
+  color: var(--danger);
+  background: rgba(239, 107, 107, .1);
+  border: 1px solid rgba(239, 107, 107, .4);
+  border-radius: 8px;
+  padding: 8px 10px;
+  word-break: break-all;
+}
+.msg.ok {
+  display: block;
+  color: var(--success);
+  background: rgba(88, 201, 126, .08);
+  border: 1px solid rgba(88, 201, 126, .35);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+/* ===== 文件信息 ===== */
+.file-meta { display: none; max-width: 30%;margin-right: 12px;}
+.file-meta.show { display: block; }
+.file-meta .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.file-meta .row:last-child { border-bottom: none; }
+.file-meta .k { color: var(--text-dim); flex: 0 0 auto; }
+.file-meta .v { word-break: break-all; text-align: right; }
+
+/* ===== json-viewer 深色主题 ===== */
+json-viewer {
+  --background-color: var(--panel);
+  --color: var(--text);
+  --font-family: Consolas, "Courier New", monospace;
+  --font-size: 13px;
+  --line-height: 1.4;
+  --indent-size: .9em;
+  --indentguide: 1px solid #333a47;
+  --indentguide-active: 1px solid #4a5364;
+  --string-color: #a3eea0;
+  --number-color: #e0a366;
+  --boolean-color: #4ba7ef;
+  --null-color: #df9cf3;
+  --property-color: #6fb3d2;
+  --preview-color: #deae8f;
+  display: block;
+}
+.empty-hint { color: var(--text-dim); text-align: center; padding: 40px 0; }
+
+/* ===== 第二步 · 节点卡片与参数表单 ===== */
+.node-cards { display: flex; flex-direction: column; gap: 12px; }
+.node-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.card-title { font-weight: 600; font-size: 13px; }
+.badge {
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.badge.class { color: var(--accent); border-color: rgba(75, 167, 239, .45); }
+.badge.meta  { color: var(--success); border-color: rgba(88, 201, 126, .4); }
+.btn-del {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  transition: background .15s, border-color .15s;
+}
+.btn-del:hover { border-color: var(--danger); background: rgba(239, 107, 107, .08); }
+.card-body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+
+.field > label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+  word-break: break-all;
+}
+/* 第十二步 · textarea 控件：名称行内挂两个同步小按钮 */
+.field > label.has-sync { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btn-sync {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.field input[type="text"],
+.field input[type="number"],
+.field textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s;
+}
+.field input:focus,
+.field textarea:focus { border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+/* 变更高亮：被修改过的字段边框变绿 */
+.field .changed {
+  border-color: var(--success) !important;
+  box-shadow: 0 0 0 1px rgba(88, 201, 126, .35);
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+.check-row.changed { border-color: var(--success); box-shadow: 0 0 0 1px rgba(88, 201, 126, .35); }
+.check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--success); cursor: pointer; }
+.check-row .bool-val { color: var(--text-dim); font-size: 12px; }
+
+/* 图片/视频拖放区 + 预览 */
+.media-wrap { display: flex; flex-direction: column; gap: 6px; }
+.media-wrap .path-input { margin-top: 2px; }
+.media-drop {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .15s, background .15s;
+}
+.media-drop:hover { border-color: var(--accent); }
+.media-drop.dragover { border-color: var(--success); background: rgba(88, 201, 126, .07); }
+.preview {
+  display: none;
+  margin-top: 4px;
+  max-width: 100%;
+  min-width: 200px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #000;
+}
+
+/* ===== 第三步 · 任务列表（最右竖直一栏） ===== */
+.col-tasks {
+  flex: 0 0 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.tasks-head {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+/* 第十四步 · 任务列表工具按钮行（导出/导入） */
+.task-tools { display: flex; gap: 6px; }
+.task-tools .btn { flex: 1 1 0; font-size: 12px; padding: 6px 8px; }
+/* 拖放 .json 任务文件到右栏时的高亮反馈 */
+.col-tasks.drag-over { outline: 2px dashed var(--accent); outline-offset: -6px; }
+.col-tasks #btnSubmit { margin-top: auto; width: 100%; }
+.task-tabs {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.task-tabs:empty { display: none; }
+/* 每个任务 = 胶囊按钮（含删除❌） + 下方状态区 */
+.task-item { display: flex; flex-direction: column; gap: 4px; }
+.task-chip-row { display: flex; align-items: center; gap: 4px; }
+.task-chip-row .task-chip { flex: 1 1 auto; min-width: 0; }
+.btn-task-del {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background .15s, border-color .15s;
+}
+.btn-task-del:hover { border-color: var(--danger); background: rgba(239, 107, 107, .12); }
+.task-chip {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.task-chip:hover { border-color: var(--accent); }
+.task-chip.active {
+  border-color: var(--success);
+  background: rgba(88, 201, 126, .12);
+  color: var(--success);
+}
+
+/* ===== 第四步 · 开始任务与监控完成 ===== */
+.server-input {
+  width: 190px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s;
+}
+.server-input:focus { border-color: var(--accent); }
+.run-progress {
+  max-width: 260px;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 任务按钮执行状态：执行中蓝色描边 / 成功绿背景 / 失败红背景 */
+.task-chip.running { border-color: var(--accent); background: rgba(75, 167, 239, .15); }
+.task-chip.ok      { background: var(--success); border-color: var(--success); color: #0d2818; font-weight: 600; }
+.task-chip.fail    { background: var(--danger);  border-color: var(--danger);  color: #2b0d0d; font-weight: 600; }
+/* 第十六步 · 暂停的任务：黄色背景（恢复执行时将从头重跑） */
+.task-chip.paused  { background: rgba(224, 179, 77, .2); border-color: var(--warning); color: var(--text); }
+/* 任务状态区：显示在按钮下方，成功绿/失败红，多行保留换行 */
+.task-status {
+  display: none;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 0 4px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.task-status.show { display: block; }
+.task-status.ok   { color: var(--success); }
+.task-status.fail { color: var(--danger); }
+.task-status.paused { color: var(--warning); }
+.task-status a { color: var(--accent); text-decoration: none; display: block; }
+.task-status a:hover { text-decoration: underline; }
+/* 任务状态区内联输出预览（图片缩略图 / 视频，经 /view?type=output 拉取） */
+.task-status .preview { display: none; margin-top: 3px; max-width: 100%;  width: auto; border-radius: 6px; }
+
+/* ===== 第十一步 · Prompt 管理（中栏下半部分） ===== */
+.prompt-box {
+  flex: 1 1 30%;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prompt-head {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  flex: 0 0 auto;
+}
+.prompt-head .prompt-sub { font-weight: 400; font-size: 12px; }
+.prompt-edit { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
+.prompt-name {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s;
+}
+.prompt-name:focus { border-color: var(--accent); }
+#promptText {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 56px;
+  outline: none;
+  transition: border-color .15s;
+}
+#promptText:focus { border-color: var(--accent); }
+.prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#promptImportInput { display: none; }
+.prompt-msg { display: none; font-size: 12px; word-break: break-all; }
+.prompt-msg.show.error { display: inline; color: var(--danger); }
+.prompt-msg.show.ok    { display: inline; color: var(--success); }
+/* Prompt 小按钮列表：每个名字按钮旁跟一个 ❌ 删除按钮 */
+.prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  flex: 1 1 auto;
+  align-content: flex-start;
+}
+.prompt-chip-row { display: inline-flex; align-items: center; gap: 2px; }
+.prompt-chip, .wf-chip {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color .15s, background .15s;
+}
+.prompt-chip:hover, .wf-chip:hover { border-color: var(--accent); }
+.prompt-del, .wf-del { padding: 3px 5px; }
+
+/* 第十七步 · 本地工作流库按钮列表（左侧上传区上方）：每个名称按钮旁跟一个 ❌ 删除按钮 */
+.wf-lib {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 10px;
+}
+.wf-lib:empty { display: none; margin-bottom: 0; }
+.wf-chip-row { display: inline-flex; align-items: center; gap: 2px; }
+
+.preview-box{
+  flex: 1 1 60%;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* 第十三步：preview-box 内放大展示的媒体，居中且不超出容器 */
+.preview-box .preview-big {
+  display: block;
+  margin: auto;               /* flex 容器内 margin:auto 实现水平垂直居中 */
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius);
+}
+/* 图片放大态：滚轮缩放、按住拖动，transform 变换不影响布局 */
+.preview-box img.preview-big {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.preview-box img.preview-big.dragging {
+  cursor: grabbing;
+}
